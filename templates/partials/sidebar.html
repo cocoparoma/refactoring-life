@@ -1,0 +1,118 @@
+{%- set posts_section = get_section(path="posts/_index.md") -%}
+{%- set categories_tax = get_taxonomy(kind="categories", lang=lang) -%}
+{%- set tags_tax = get_taxonomy(kind="tags", lang=lang) -%}
+
+<div id="sidebar" role="complementary" aria-label="블로그 사이드바">
+	<div class="sidebar-inner">
+		{# 1. 프로필 카드 #}
+		<section class="sidebar-card sidebar-profile">
+			<div class="sidebar-profile-header">
+				<span class="sidebar-avatar" aria-hidden="true">🍀</span>
+				<div>
+					<a class="sidebar-author" href="{{ get_url(path='@/about.md', lang=lang) }}">{{ config.author | default(value=config.title) }}</a>
+					<p class="sidebar-bio">{{ config.description }}</p>
+				</div>
+			</div>
+			<div class="sidebar-profile-links">
+				<a href="{{ get_url(path='@/about.md', lang=lang) }}">소개</a>
+				{%- if config.extra?.source_url %}
+				<a href="{{ config.extra.source_url }}" rel="noopener noreferrer" target="_blank">GitHub</a>
+				{%- endif %}
+			</div>
+		</section>
+
+		{# 2. 글 본문 목차(TOC) 연동 (포스트 페이지에서 자동 표시) #}
+		{%- set page_toc = page?.toc or [] -%}
+		{%- if page_toc | length > 0 %}
+		<section class="sidebar-card sidebar-toc">
+			<h2 class="sidebar-heading">목차</h2>
+			<ul class="sidebar-toc-list">
+				{%- for h1 in page_toc %}
+				<li>
+					<a href="{{ h1.permalink | safe }}">{{ h1.title }}</a>
+					{%- if h1.children and h1.children | length > 0 %}
+					<ul>
+						{%- for h2 in h1.children %}
+						<li><a href="{{ h2.permalink | safe }}">{{ h2.title }}</a></li>
+						{%- endfor %}
+					</ul>
+					{%- endif %}
+				</li>
+				{%- endfor %}
+			</ul>
+		</section>
+		{%- endif %}
+
+		{# 3. 하위 폴더 / 시리즈 메뉴 #}
+		<section class="sidebar-card">
+			<h2 class="sidebar-heading">시리즈 · 폴더</h2>
+			<ul class="sidebar-list">
+				<li>
+					<a href="{{ posts_section.permalink | safe }}">
+						<span>전체 글</span>
+						<span class="sidebar-count">{{ posts_section.pages | length }}</span>
+					</a>
+				</li>
+				{%- for sub_path in posts_section.subsections %}
+					{%- set sub = get_section(path=sub_path) %}
+					<li>
+						<a href="{{ sub.permalink | safe }}">
+							<span>📁 {{ sub.title }}</span>
+							<span class="sidebar-count">{{ sub.pages | length }}</span>
+						</a>
+					</li>
+				{%- endfor %}
+			</ul>
+		</section>
+
+		{# 4. 카테고리 목록 #}
+		{%- if categories_tax.items | length > 0 %}
+		<section class="sidebar-card">
+			<h2 class="sidebar-heading">카테고리</h2>
+			<ul class="sidebar-list">
+				{%- for term in categories_tax.items %}
+				<li>
+					<a href="{{ term.permalink | safe }}">
+						<span>{{ term.name }}</span>
+						<span class="sidebar-count">{{ term.pages | length }}</span>
+					</a>
+				</li>
+				{%- endfor %}
+			</ul>
+		</section>
+		{%- endif %}
+
+		{# 5. 최근 글 목록 (최신 5개) #}
+		{%- if posts_section.pages | length > 0 %}
+		<section class="sidebar-card">
+			<h2 class="sidebar-heading">최근 글</h2>
+			<ul class="sidebar-recent-list">
+				{%- for post in posts_section.pages %}
+				{%- if loop.index0 < 5 %}
+				<li>
+					<a href="{{ post.permalink | safe }}">
+						<span class="sidebar-recent-title">{{ post.title }}</span>
+						{%- if post.date %}
+						<time class="sidebar-recent-date">{{ post.date | date(format="%Y-%m-%d") }}</time>
+						{%- endif %}
+					</a>
+				</li>
+				{%- endif %}
+				{%- endfor %}
+			</ul>
+		</section>
+		{%- endif %}
+
+		{# 6. 태그 목록 (칩 형태) #}
+		{%- if tags_tax.items | length > 0 %}
+		<section class="sidebar-card">
+			<h2 class="sidebar-heading">태그</h2>
+			<div class="sidebar-tags">
+				{%- for term in tags_tax.items %}
+				<a class="sidebar-tag" href="{{ term.permalink | safe }}">#{{ term.name }} <span>{{ term.pages | length }}</span></a>
+				{%- endfor %}
+			</div>
+		</section>
+		{%- endif %}
+	</div>
+</div>
