@@ -3,7 +3,8 @@
 	opacity: 0.45;
 	transition: opacity var(--transition, 0.2s ease);
 	padding-top: 3.75rem;
-	padding-inline: 0.75rem;
+	padding-inline-start: 1rem;
+	padding-inline-end: 2.75rem;
 }
 
 #sidebar:hover,
@@ -43,24 +44,25 @@
 .sidebar-profile-header {
 	display: flex;
 	align-items: center;
-	gap: 0.65rem;
+	gap: 0.8rem;
 }
 
 .sidebar-avatar {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 2.3rem;
-	height: 2.3rem;
+	width: 3.5rem;
+	height: 3.5rem;
 	border-radius: 50%;
 	background: color-mix(in srgb, var(--accent-color) 16%, transparent);
-	font-size: 1.25rem;
+	border: 2px solid color-mix(in srgb, var(--accent-color) 32%, transparent);
+	font-size: 2rem;
 	flex-shrink: 0;
 }
 
 .sidebar-author {
 	font-weight: 700;
-	font-size: 0.95rem;
+	font-size: 1.05rem;
 	color: var(--fg-color);
 	text-decoration: none;
 }
