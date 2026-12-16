@@ -1,22 +1,44 @@
 +++
-title = "About Me"
+title = "About"
 template = "page.html"
+
+[extra]
+toc = true
+no_comments = true
 +++
 
-## 👋 안녕하세요! 시스템과 삶을 최적화하는 엔지니어입니다.
+## `$ cat profile.toml`
 
-IT 인프라와 네트워크, 그리고 DevOps 환경을 구축하고 운영하는 데 푹 빠져있습니다. 
-최근에는 **Rust**와 **WebAssembly(WASM)** 같은 매력적인 기술들을 깊게 탐구하며, 어떻게 하면 더 단단하고 효율적인 아키텍처를 만들 수 있을지 치열하게 고민하고 있습니다.
+```toml
+[user]
+handle = "cocoparoma"
+location = "South Korea"
+role = "System Engineer & PMO -> Application S/W"
 
-현재는 기본기를 더 탄탄하게 다지기 위해 **정보처리기사** 자격증 취득을 목표로 달리고 있습니다! 🏃‍♂️💨
+[focus]
+work = ["On-premise Linux", "Storage / HA", "Network & Security", "QA / PMO"]
+build = ["Rust", "Single-binary CLI/TUI", "Linux Services (systemd)", "REST / JSON API"]
 
-### 🛠️ 관심 분야 (Interest)
-- **Infrastructure & DevOps:** Network, Docker, Kubernetes
-- **Programming:** Rust, WASM
-- **Life & Finance:** 재테크와 건강한 투자로 내 삶의 레버리지 만들기 📈
-- **Routine:** 커피 한 잔(가끔은 디카페인)과 함께하는 헬스/건강 관리 🏋️‍♂️
+[philosophy]
+prefer = ["Zero-dependency", "Offline-first", "Root-cause debugging"]
+```
 
-### 💡 Refactoring Life
-이 블로그는 저의 치열한 기술적 삽질(?)의 기록이자, 엔지니어로서의 성장 과정, 그리고 경제적 자유를 향한 투자 인사이트를 함께 정리하는 저만의 아카이브입니다. 
+## Work & Build
 
-> "코드도, 내 삶도 끊임없이 리팩토링 중입니다."
+- **On-premise Operations**: 금융권 폐쇄망 환경에서 Rocky Linux, Podman/Docker, PostgreSQL 클러스터를 운영하고 물리 서버 RAID·백업·장애 복구를 수행합니다.
+- **System & App Dev**: 운영을 넘어 직접 제어하고 구현하기 위해 Rust(Axum, Tokio) 기반 API·게이트웨이, 로컬 유틸리티, 3D ECS 프로토타입을 만들고 있습니다.
+- **Documentation**: 다시 꺼내 쓸 수 있는 트러블슈팅 기록과 설계 메모를 이 블로그에 남깁니다.
+
+## Uses
+
+개발자 블로그의 `/uses` 문화를 따라, 현재 주로 사용하는 작업 환경을 정리해 두었습니다.
+
+- **OS**: Windows 11 + WSL2 (Ubuntu 24.04) / Rocky Linux 9
+- **Editor & Terminal**: VS Code, Zed, Tabby
+- **DB & Ops**: DBeaver (Portable), MobaXterm, storcli64, ilorest
+- **Blog**: Zola + GitHub Actions + GitHub Pages
+
+## Links
+
+- GitHub — [github.com/cocoparoma](https://github.com/cocoparoma)
+- Mail — [bnbz201@naver.com](mailto:bnbz201@naver.com)
