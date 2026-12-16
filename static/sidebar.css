@@ -29,7 +29,12 @@ body {
 	max-width: 16.5rem;
 	margin-inline-start: auto;
 	padding: 0.75rem 0.5rem 2rem;
-	scrollbar-width: thin;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+#sidebar > .sidebar-inner::-webkit-scrollbar {
+	display: none;
 }
 
 .sidebar-card {
