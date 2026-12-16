@@ -7,38 +7,37 @@ toc = true
 no_comments = true
 +++
 
-## `$ cat profile.toml`
+> **On-premise Linux Infrastructure & Rust Application Builder**  
+> 폐쇄망 인프라를 운영하고, 가볍고 단단한 소프트웨어를 직접 만듭니다.
 
-```toml
-[user]
-handle = "cocoparoma"
-location = "South Korea"
-role = "System Engineer & PMO -> Application S/W"
+[![GitHub](https://img.shields.io/badge/GitHub-cocoparoma-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/cocoparoma)
+[![Email](https://img.shields.io/badge/Email-bnbz201@naver.com-16A34A?style=flat-square&logo=maildotru&logoColor=white)](mailto:bnbz201@naver.com)
 
-[focus]
-work = ["On-premise Linux", "Storage / HA", "Network & Security", "QA / PMO"]
-build = ["Rust", "Single-binary CLI/TUI", "Linux Services (systemd)", "REST / JSON API"]
+## Tech Stack
 
-[philosophy]
-prefer = ["Zero-dependency", "Offline-first", "Root-cause debugging"]
-```
+**Core & Systems**  
+![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white)
+![Rocky Linux](https://img.shields.io/badge/Rocky_Linux-10B981?style=flat-square&logo=rockylinux&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-333333?style=flat-square&logo=linux&logoColor=FCC624)
+![Bash](https://img.shields.io/badge/Shell_Script-4EAA25?style=flat-square&logo=gnubash&logoColor=white)
 
-## Work & Build
+**Containers, DB & Web**  
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Podman](https://img.shields.io/badge/Podman-892CA0?style=flat-square&logo=podman&logoColor=white)
+![K3s](https://img.shields.io/badge/K3s-333333?style=flat-square&logo=k3s&logoColor=FFC61C)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
 
-- **On-premise Operations**: 금융권 폐쇄망 환경에서 Rocky Linux, Podman/Docker, PostgreSQL 클러스터를 운영하고 물리 서버 RAID·백업·장애 복구를 수행합니다.
-- **System & App Dev**: 운영을 넘어 직접 제어하고 구현하기 위해 Rust(Axum, Tokio) 기반 API·게이트웨이, 로컬 유틸리티, 3D ECS 프로토타입을 만들고 있습니다.
-- **Documentation**: 다시 꺼내 쓸 수 있는 트러블슈팅 기록과 설계 메모를 이 블로그에 남깁니다.
+## What I Work On
 
-## Uses
+| 구분 | 내용 |
+| :--- | :--- |
+| **Infra & Ops** | 물리 서버 랙·RAID 1 전환, ReaR OS 백업 및 콘솔 복구, 컨테이너·PostgreSQL 운영 |
+| **Network & Security** | 폐쇄망 방화벽·VPN·L4 라우팅 이슈 분석, DB 접근 통제 및 보안 취약점 점검 대응 |
+| **Side Projects** | Rust(Axum·Tokio) OAuth2/SSO 게이트웨이, 오프라인용 단일 바이너리 도구, ECS 3D 프로토타입 |
 
-개발자 블로그의 `/uses` 문화를 따라, 현재 주로 사용하는 작업 환경을 정리해 두었습니다.
+## About This Blog
 
-- **OS**: Windows 11 + WSL2 (Ubuntu 24.04) / Rocky Linux 9
-- **Editor & Terminal**: VS Code, Zed, Tabby
-- **DB & Ops**: DBeaver (Portable), MobaXterm, storcli64, ilorest
-- **Blog**: Zola + GitHub Actions + GitHub Pages
-
-## Links
-
-- GitHub — [github.com/cocoparoma](https://github.com/cocoparoma)
-- Mail — [bnbz201@naver.com](mailto:bnbz201@naver.com)
+- 실무에서 겪은 인프라·OS 트러블슈팅을 비식별화해 정리합니다.
+- 개인 프로젝트의 설계 과정과 삽질 기록을 남깁니다.
+- 화려한 튜토리얼보다 **직접 검증한 내용**만 올리는 것을 원칙으로 합니다.

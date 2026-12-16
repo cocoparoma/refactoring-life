@@ -274,3 +274,22 @@ h1, h2, h3, h4, h5, h6 {
 		mask-image: none;
 	}
 }
+
+/* Inline shields.io badges (override Duckquill block/zoom image styling) */
+img[src^="https://img.shields.io/"] {
+	display: inline-block;
+	margin: 0.2rem 0.25rem 0.2rem 0;
+	border-radius: 4px;
+	cursor: default;
+	vertical-align: middle;
+}
+
+img[src^="https://img.shields.io/"]:hover,
+img[src^="https://img.shields.io/"]:active {
+	transform: none;
+	box-shadow: none;
+}
+
+a > img[src^="https://img.shields.io/"] {
+	cursor: pointer;
+}
