@@ -1,10 +1,19 @@
+/* Wider container for technical posts & natural Korean word wrapping */
+:root {
+	--container-width: 52.5rem;
+}
+
+body {
+	word-break: keep-all;
+}
+
 /* Custom Duckquill Left Fixed Sidebar (subtle by default, crisp on hover) */
 #sidebar {
 	opacity: 0.45;
 	transition: opacity var(--transition, 0.2s ease);
 	padding-top: 3.75rem;
 	padding-inline-start: 1rem;
-	padding-inline-end: 2.75rem;
+	padding-inline-end: 2.25rem;
 }
 
 #sidebar:hover,
