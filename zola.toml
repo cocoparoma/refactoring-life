@@ -49,11 +49,11 @@ show_backlinks = true
 toc = true
 
 csp = [
-  { directive = "font-src", domains = ["'self'", "data:"] },
+  { directive = "font-src", domains = ["'self'", "data:", "https://cdn.jsdelivr.net"] },
   { directive = "img-src", domains = ["'self'", "https:", "data:"] },
   { directive = "media-src", domains = ["'self'", "https:"] },
   { directive = "script-src", domains = ["'self'"] },
-  { directive = "style-src", domains = ["'self'", "'unsafe-inline'"] },
+  { directive = "style-src", domains = ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"] },
   { directive = "frame-src", domains = ["https://player.vimeo.com", "https://www.youtube-nocookie.com"] },
   { directive = "base-uri", domains = ["'none'"] },
   { directive = "form-action", domains = ["'none'"] },

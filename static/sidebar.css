@@ -1,10 +1,29 @@
-/* Wider container for technical posts & natural Korean word wrapping */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+/* Wider container, Pretendard typography, balanced headings & Korean word wrapping */
 :root {
 	--container-width: 52.5rem;
+	--font-system-ui: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+	--font-antique: var(--font-system-ui);
+	--font-old-style: var(--font-system-ui);
+	--font-transitional: var(--font-system-ui);
 }
 
 body {
 	word-break: keep-all;
+	font-family: var(--font-system-ui), var(--font-emoji);
+}
+
+h1, h2, h3, h4, h5, h6 {
+	font-family: var(--font-system-ui), var(--font-emoji);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+#heading h1 {
+	font-size: clamp(1.75rem, 2.8vw, 2.2rem);
+	line-height: 1.32;
+	text-wrap: balance;
 }
 
 /* Custom Duckquill Left Fixed Sidebar (subtle by default, crisp on hover) */
