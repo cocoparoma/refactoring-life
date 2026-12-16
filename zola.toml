@@ -1,6 +1,6 @@
 base_url = "https://cocoparoma.github.io/refactoring-life"
 title = "Refactoring Life"
-description = "반갑습니다."
+description = "On-premise Linux & Rust"
 author = "cocoparoma"
 default_language = "ko"
 compile_sass = true
@@ -40,6 +40,7 @@ accent_color = "#16a34a"
 accent_color_dark = "#4ade80"
 emoji_favicon = "🍀"
 styles = ["sidebar.css"]
+scripts = ["giscus-theme.js"]
 source_url = "https://github.com/cocoparoma/refactoring-life"
 issues_url = "https://github.com/cocoparoma/refactoring-life/issues"
 show_copy_button = true
@@ -52,12 +53,25 @@ csp = [
   { directive = "font-src", domains = ["'self'", "data:", "https://cdn.jsdelivr.net"] },
   { directive = "img-src", domains = ["'self'", "https:", "data:"] },
   { directive = "media-src", domains = ["'self'", "https:"] },
-  { directive = "script-src", domains = ["'self'"] },
-  { directive = "style-src", domains = ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"] },
-  { directive = "frame-src", domains = ["https://player.vimeo.com", "https://www.youtube-nocookie.com"] },
+  { directive = "script-src", domains = ["'self'", "https://giscus.app"] },
+  { directive = "style-src", domains = ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://giscus.app"] },
+  { directive = "frame-src", domains = ["https://player.vimeo.com", "https://www.youtube-nocookie.com", "https://giscus.app"] },
   { directive = "base-uri", domains = ["'none'"] },
   { directive = "form-action", domains = ["'none'"] },
 ]
+
+[extra.giscus]
+enabled = true
+repo = "cocoparoma/refactoring-life"
+repo_id = "R_kgDORZ8krg"
+category = "Announcements"
+category_id = "DIC_kwDORZ8krs4C3TQ8"
+mapping = "pathname"
+strict = "0"
+reactions_enabled = "1"
+emit_metadata = "0"
+input_position = "bottom"
+lang = "ko"
 
 [extra.nav]
 show_feed = true

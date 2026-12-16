@@ -1,0 +1,20 @@
+<section id="giscus-comments" aria-label="댓글">
+	<hr />
+	<script
+		src="https://giscus.app/client.js"
+		data-repo="{{ config.extra.giscus.repo }}"
+		data-repo-id="{{ config.extra.giscus.repo_id }}"
+		data-category="{{ config.extra.giscus.category }}"
+		data-category-id="{{ config.extra.giscus.category_id }}"
+		data-mapping="{{ config.extra.giscus.mapping | default(value='pathname') }}"
+		data-strict="{{ config.extra.giscus.strict | default(value='0') }}"
+		data-reactions-enabled="{{ config.extra.giscus.reactions_enabled | default(value='1') }}"
+		data-emit-metadata="{{ config.extra.giscus.emit_metadata | default(value='0') }}"
+		data-input-position="{{ config.extra.giscus.input_position | default(value='bottom') }}"
+		data-theme="preferred_color_scheme"
+		data-lang="{{ config.extra.giscus.lang | default(value='ko') }}"
+		data-loading="lazy"
+		crossorigin="anonymous"
+		async
+	></script>
+</section>
