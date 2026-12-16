@@ -293,3 +293,21 @@ img[src^="https://img.shields.io/"]:active {
 a > img[src^="https://img.shields.io/"] {
 	cursor: pointer;
 }
+
+/* Keep post list card dates on a single line and wrap taxonomy chips cleanly */
+#article-list article .details {
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+	align-items: center;
+}
+
+#article-list article .details small,
+#article-list article .details time {
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+#article-list article .details .tags {
+	justify-content: flex-start;
+	flex-wrap: wrap;
+}
