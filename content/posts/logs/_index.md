@@ -1,5 +1,5 @@
 +++
-title = "Zola 구축기"
+title = "Logs"
 sort_by = "date"
 transparent = true
 template = "article_list.html"
