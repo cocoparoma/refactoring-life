@@ -40,7 +40,6 @@ accent_color = "#16a34a"
 accent_color_dark = "#4ade80"
 emoji_favicon = "🍀"
 styles = ["sidebar.css"]
-scripts = ["admin-toggle.js"]
 source_url = "https://github.com/cocoparoma/refactoring-life"
 issues_url = "https://github.com/cocoparoma/refactoring-life/issues"
 show_copy_button = true
