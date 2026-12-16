@@ -36,6 +36,7 @@ git submodule add https://codeberg.org/daudix/duckquill.git themes/duckquill
 
 GitHub Pages 자동 배포 워크플로(`.github/workflows/deploy.yml`)에서도 서브모듈 재귀 체크아웃과 Zola 버전 고정을 함께 맞췄다.
 
+{% raw %}
 ```yaml
 steps:
   - name: Checkout
@@ -47,6 +48,7 @@ steps:
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
+{% endraw %}
 
 > [!TIP]
 > `shalzz/zola-deploy-action`은 별도 환경변수가 아니라 **액션 태그(`@v0.23.6`)**로 Zola 버전을 지정한다. 로컬 버전과 CI 버전을 일치시켜 두면 빌드 환경 차이로 인한 오류를 예방할 수 있다.
@@ -90,6 +92,7 @@ Duckquill의 CSS(`_general.scss`)에는 이미 데스크톱 3단 그리드(`"sid
 ### 트러블슈팅 1: Tera 2에서 `slice` 필터 미지원
 Zola 0.23에 도입된 Tera 2에서는 기존 `posts_section.pages | slice(end=5)` 문법이 `Unknown filter 'slice'` 오류를 발생시켰다. 루프 인덱스로 제한하는 방식으로 수정해 해결했다.
 
+{% raw %}
 ```jinja2
 {%- for post in posts_section.pages %}
   {%- if loop.index0 < 5 %}
@@ -97,6 +100,7 @@ Zola 0.23에 도입된 Tera 2에서는 기존 `posts_section.pages | slice(end=5
   {%- endif %}
 {%- endfor %}
 ```
+{% endraw %}
 
 ### 트러블슈팅 2: `<aside>` 태그와 테마 기본 CSS 충돌
 초기에는 시맨틱 태그로 `<aside id="sidebar">`를 사용했는데, 데스크톱 화면에서 사이드바 너비가 105px로 극단적으로 좁아지며 글자가 세로로 깨지는 문제가 발생했다. 확인 결과 Duckquill의 `_typography.scss`에 `aside { float: right; width: 30%; }` 규칙이 전역으로 걸려 있었다.
