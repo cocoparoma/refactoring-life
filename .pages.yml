@@ -1,0 +1,275 @@
+media:
+  input: static/uploads
+  output: /refactoring-life/uploads
+
+content:
+  - name: infra
+    label: Infra
+    type: collection
+    path: content/posts/infra
+    format: toml-frontmatter
+    filename: "{year}-{month}-{day}-{primary}.md"
+    exclude: [_index.md]
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: date
+        label: 작성일
+        type: date
+        required: true
+      - name: description
+        label: 요약 (목록/검색용)
+        type: text
+      - name: draft
+        label: 임시저장 (Draft)
+        type: boolean
+        default: false
+      - name: taxonomies
+        label: 분류 (카테고리 · 태그 · 작성자)
+        type: object
+        fields:
+          - name: categories
+            label: 카테고리
+            type: string
+            list: true
+            default: [Infrastructure]
+          - name: tags
+            label: 태그
+            type: string
+            list: true
+          - name: authors
+            label: 작성자
+            type: string
+            list: true
+            default: [cocoparoma]
+      - name: extra
+        label: 추가 옵션
+        type: object
+        fields:
+          - name: toc
+            label: 사이드바 목차 표시
+            type: boolean
+            default: true
+      - name: body
+        label: 본문
+        type: rich-text
+
+  - name: diary
+    label: Diary
+    type: collection
+    path: content/posts/diary
+    format: toml-frontmatter
+    filename: "{year}-{month}-{day}-{primary}.md"
+    exclude: [_index.md]
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: date
+        label: 작성일
+        type: date
+        required: true
+      - name: description
+        label: 요약
+        type: text
+      - name: draft
+        label: 임시저장 (Draft)
+        type: boolean
+        default: false
+      - name: taxonomies
+        label: 분류
+        type: object
+        fields:
+          - name: categories
+            label: 카테고리
+            type: string
+            list: true
+            default: [Diary]
+          - name: tags
+            label: 태그
+            type: string
+            list: true
+          - name: authors
+            label: 작성자
+            type: string
+            list: true
+            default: [cocoparoma]
+      - name: extra
+        label: 추가 옵션
+        type: object
+        fields:
+          - name: toc
+            label: 사이드바 목차 표시
+            type: boolean
+            default: true
+      - name: body
+        label: 본문
+        type: rich-text
+
+  - name: logs
+    label: Logs
+    type: collection
+    path: content/posts/logs
+    format: toml-frontmatter
+    filename: "{year}-{month}-{day}-{primary}.md"
+    exclude: [_index.md]
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: date
+        label: 작성일
+        type: date
+        required: true
+      - name: description
+        label: 요약
+        type: text
+      - name: draft
+        label: 임시저장 (Draft)
+        type: boolean
+        default: false
+      - name: taxonomies
+        label: 분류
+        type: object
+        fields:
+          - name: categories
+            label: 카테고리
+            type: string
+            list: true
+            default: [Logs]
+          - name: tags
+            label: 태그
+            type: string
+            list: true
+          - name: authors
+            label: 작성자
+            type: string
+            list: true
+            default: [cocoparoma]
+      - name: extra
+        label: 추가 옵션
+        type: object
+        fields:
+          - name: toc
+            label: 사이드바 목차 표시
+            type: boolean
+            default: true
+      - name: body
+        label: 본문
+        type: rich-text
+
+  - name: posts
+    label: 기타 글 (Posts 루트)
+    type: collection
+    path: content/posts
+    subfolders: false
+    format: toml-frontmatter
+    filename: "{year}-{month}-{day}-{primary}.md"
+    exclude: [_index.md]
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: date
+        label: 작성일
+        type: date
+        required: true
+      - name: description
+        label: 요약
+        type: text
+      - name: draft
+        label: 임시저장 (Draft)
+        type: boolean
+        default: false
+      - name: taxonomies
+        label: 분류
+        type: object
+        fields:
+          - name: categories
+            label: 카테고리
+            type: string
+            list: true
+            default: [Programming]
+          - name: tags
+            label: 태그
+            type: string
+            list: true
+          - name: authors
+            label: 작성자
+            type: string
+            list: true
+            default: [cocoparoma]
+      - name: extra
+        label: 추가 옵션
+        type: object
+        fields:
+          - name: toc
+            label: 사이드바 목차 표시
+            type: boolean
+            default: true
+      - name: body
+        label: 본문
+        type: rich-text
+
+  - name: about
+    label: About 페이지
+    type: file
+    path: content/about.md
+    format: toml-frontmatter
+    fields:
+      - name: title
+        label: 제목
+        type: string
+      - name: template
+        label: 템플릿
+        type: string
+        default: page.html
+      - name: body
+        label: 본문
+        type: rich-text
+
+  - name: home
+    label: 메인 페이지
+    type: file
+    path: content/_index.md
+    format: toml-frontmatter
+    fields:
+      - name: title
+        label: 제목
+        type: string
+      - name: body
+        label: 본문
+        type: rich-text

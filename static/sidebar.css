@@ -113,7 +113,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .sidebar-profile-links {
 	display: flex;
-	gap: 0.5rem;
+	flex-wrap: wrap;
+	gap: 0.45rem;
 	margin-top: 0.65rem;
 }
 
@@ -130,6 +131,20 @@ h1, h2, h3, h4, h5, h6 {
 
 .sidebar-profile-links a:hover {
 	background: color-mix(in srgb, var(--accent-color) 24%, transparent);
+}
+
+.sidebar-profile-links a.sidebar-admin-btn {
+	background: var(--accent-color);
+	color: var(--contrast-color, #ffffff);
+}
+
+.sidebar-profile-links a.sidebar-admin-btn:hover {
+	filter: brightness(1.08);
+	background: var(--accent-color);
+}
+
+.sidebar-profile-links a[hidden] {
+	display: none !important;
 }
 
 /* Lists (Series & Categories) */
