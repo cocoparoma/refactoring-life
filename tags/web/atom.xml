@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ko">
+    <title>Refactoring Life - web</title>
+    <subtitle>On-premise Linux &amp; Rust</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://cocoparoma.github.io/refactoring-life/tags/web/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://cocoparoma.github.io/refactoring-life"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2026-12-16T00:00:00+00:00</updated>
+    <id>https://cocoparoma.github.io/refactoring-life/tags/web/atom.xml</id>
+    <entry xml:lang="ko">
+        <title>[Markdown] 마크다운(MarkDown) 문법 정리</title>
+        <published>2026-03-09T00:00:00+00:00</published>
+        <updated>2026-12-16T00:00:00+00:00</updated>
+        
+        <author>
+          <name>cocoparoma</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://cocoparoma.github.io/refactoring-life/posts/01-markdown-guide/"/>
+        <id>https://cocoparoma.github.io/refactoring-life/posts/01-markdown-guide/</id>
+        
+        <content type="html" xml:base="https://cocoparoma.github.io/refactoring-life/posts/01-markdown-guide/">&lt;h2 id=&quot;makeudaun-markdown-iran&quot;&gt;마크다운(Markdown)이란?&lt;/h2&gt;
+&lt;p&gt;**마크다운(Markdown)**은 존 그루버(John Gruber)와 애런 슈워츠(Aaron Swartz)가 만든 경량 마크업 언어다. 복잡한 HTML 태그를 일일이 입력하는 대신, 일반 텍스트에 몇 가지 기호(&lt;code&gt;#&lt;/code&gt;, &lt;code&gt;*&lt;/code&gt;, &lt;code&gt;`&lt;/code&gt;, &lt;code&gt;&amp;gt;&lt;/code&gt; 등)만 붙여 읽기 쉬운 문서를 작성하고 이를 HTML로 변환할 수 있다.&lt;/p&gt;
+&lt;p&gt;현재 이 블로그(Zola + Duckquill) 역시 모든 포스트를 &lt;code&gt;.md&lt;/code&gt; 마크다운 파일로 작성해 정적 HTML로 빌드하고 있으며, GitHub &lt;code&gt;README.md&lt;/code&gt;, 기술 문서, 위키, 메신저(Slack/Discord) 등 개발 환경 전반에서 사실상 표준처럼 쓰인다.&lt;/p&gt;
+&lt;h3 id=&quot;makeudaunyi-jangdanjeom&quot;&gt;마크다운의 장단점&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;장점&lt;/strong&gt;: 문법이 단순해 학습 비용이 낮고, 일반 텍스트 파일이라 Git 버전 관리(&lt;code&gt;diff&lt;/code&gt;)와 궁합이 매우 좋다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;단점&lt;/strong&gt;: 표준(CommonMark) 외 확장 문법(표, 체크리스트, 알림 박스 등)은 렌더러(GitHub, Zola, Notion 등)마다 세부 동작이 조금씩 다를 수 있다.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;1-jemog-headings&quot;&gt;1. 제목 (Headings)&lt;/h2&gt;
+&lt;p&gt;HTML의 &lt;code&gt;&amp;lt;h1&amp;gt;&lt;/code&gt; ~ &lt;code&gt;&amp;lt;h6&amp;gt;&lt;/code&gt;에 해당하며, &lt;code&gt;#&lt;/code&gt;의 개수로 계층을 표현한다. &lt;code&gt;#&lt;/code&gt; 뒤에는 반드시 공백을 한 칸 넣어야 한다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt; H1 제목 (문서 최상위 제목)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt;##&lt;/span&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt; H2 대제목&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt;###&lt;/span&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt; H3 중제목&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt;####&lt;/span&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt; H4 소제목&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt;#####&lt;/span&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt; H5 세부 제목&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt;######&lt;/span&gt;&lt;span class=&quot;z-l-1 z-l-b z-d-1 z-d-b&quot;&gt; H6 최소 제목&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;blockquote class=&quot;markdown-alert-tip&quot;&gt;
+&lt;p&gt;블로그 포스트에서는 상단 페이지 제목(&lt;code&gt;title&lt;/code&gt;)이 이미 &lt;code&gt;&amp;lt;h1&amp;gt;&lt;/code&gt;으로 렌더링되므로, 본문에서는 &lt;strong&gt;&lt;code&gt;##&lt;/code&gt;(H2)부터 시작&lt;/strong&gt;해 &lt;code&gt;###&lt;/code&gt;(H3)으로 내려가는 구조가 SEO와 사이드바 목차(TOC) 계층에 가장 깔끔하다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;2-tegseuteu-gangjo-mic-julbaggum&quot;&gt;2. 텍스트 강조 및 줄바꿈&lt;/h2&gt;
+&lt;h3 id=&quot;geulja-seutail&quot;&gt;글자 스타일&lt;/h3&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;**&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;굵게 (Bold)&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;**&lt;/span&gt;&lt;span&gt; 또는 &lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;__&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;굵게&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;__&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-l-i z-d-9 z-d-i&quot;&gt;*&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-i z-d-9 z-d-i&quot;&gt;기울임 (Italic)&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-i z-d-9 z-d-i&quot;&gt;*&lt;/span&gt;&lt;span&gt; 또는 &lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-i z-d-9 z-d-i&quot;&gt;_&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-i z-d-9 z-d-i&quot;&gt;기울임&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-i z-d-9 z-d-i&quot;&gt;_&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;**&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-i z-d-9 z-d-i&quot;&gt;*&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-i z-d-9 z-d-i&quot;&gt;굵은 기울임&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-i z-d-9 z-d-i&quot;&gt;*&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;**&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot; z-l-s z-d-s&quot;&gt;~~&lt;/span&gt;&lt;span class=&quot; z-l-s z-d-s&quot;&gt;취소선 (Strikethrough)&lt;/span&gt;&lt;span class=&quot; z-l-s z-d-s&quot;&gt;~~&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;`&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;인라인 코드 (Inline Code)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;`&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;굵게 (Bold)&lt;/strong&gt; / &lt;em&gt;기울임 (Italic)&lt;/em&gt; / &lt;em&gt;&lt;strong&gt;굵은 기울임&lt;/strong&gt;&lt;/em&gt;&lt;/li&gt;
+&lt;li&gt;&lt;del&gt;취소선 (Strikethrough)&lt;/del&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;인라인 코드 (Inline Code)&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;mundan-nanugiwa-gangje-julbaggum&quot;&gt;문단 나누기와 강제 줄바꿈&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;새 문단&lt;/strong&gt;: 빈 줄(엔터 2번)을 넣으면 새 &lt;code&gt;&amp;lt;p&amp;gt;&lt;/code&gt; 문단으로 분리된다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;같은 문단 내 줄바꿈 (&lt;code&gt;&amp;lt;br&amp;gt;&lt;/code&gt;)&lt;/strong&gt;: 줄 끝에 &lt;strong&gt;공백 2칸&lt;/strong&gt;을 넣고 엔터를 치거나, HTML &lt;code&gt;&amp;lt;br&amp;gt;&lt;/code&gt; 태그를 사용한다.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;첫 번째 줄입니다.  &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;공백 2칸 뒤 엔터를 치면 같은 문단 안에서 줄이 바뀝니다.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;빈 줄을 하나 두면 새로운 문단이 시작됩니다.&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;3-mogrog-lists&quot;&gt;3. 목록 (Lists)&lt;/h2&gt;
+&lt;h3 id=&quot;sunseo-eobsneun-mogrog-unordered-list&quot;&gt;순서 없는 목록 (Unordered List)&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;-&lt;/code&gt;, &lt;code&gt;*&lt;/code&gt;, &lt;code&gt;+&lt;/code&gt; 중 하나를 사용한다. 문서 전체에서 한 가지 기호(&lt;code&gt;-&lt;/code&gt;)로 통일하는 것이 읽기 좋다. 들여쓰기(공백 2칸 또는 4칸)로 중첩 목록을 만들 수 있다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; 인프라&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;  -&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; Rocky Linux 9&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;  -&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; Docker / Podman&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; 개발&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;  -&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; Rust&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;  -&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; Zola&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;인프라
+&lt;ul&gt;
+&lt;li&gt;Rocky Linux 9&lt;/li&gt;
+&lt;li&gt;Docker / Podman&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;개발
+&lt;ul&gt;
+&lt;li&gt;Rust&lt;/li&gt;
+&lt;li&gt;Zola&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;sunseo-issneun-mogrog-ordered-list&quot;&gt;순서 있는 목록 (Ordered List)&lt;/h3&gt;
+&lt;p&gt;숫자 뒤에 &lt;code&gt;.&lt;/code&gt;과 공백을 붙인다. 중간 번호가 어긋나도 HTML 렌더링 시 자동으로 순번이 매겨진다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;1.&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; 사전 백업 확보&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;2.&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; 개발 서버 선행 검증&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;3.&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; 운영 서버 순차 적용&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;사전 백업 확보&lt;/li&gt;
+&lt;li&gt;개발 서버 선행 검증&lt;/li&gt;
+&lt;li&gt;운영 서버 순차 적용&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;cekeuriseuteu-task-list&quot;&gt;체크리스트 (Task List)&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;- [ ]&lt;/code&gt;(미완료)와 &lt;code&gt;- [x]&lt;/code&gt;(완료)를 사용해 작업 체크리스트를 표현할 수 있다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; [&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;x&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;]&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; Zola 0.23 업그레이드&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; [&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;x&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;]&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; Duckquill 테마 및 사이드바 적용&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; [ ] 다음 기술 포스트 작성&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot; checked=&quot;&quot;/&gt;
+Zola 0.23 업그레이드&lt;/li&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot; checked=&quot;&quot;/&gt;
+Duckquill 테마 및 사이드바 적용&lt;/li&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;/&gt;
+다음 기술 포스트 작성&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;4-inyonggu-blockquotes-mic-github-alrim-bagseu&quot;&gt;4. 인용구 (Blockquotes) 및 GitHub 알림 박스&lt;/h2&gt;
+&lt;h3 id=&quot;gibon-inyonggu&quot;&gt;기본 인용구&lt;/h3&gt;
+&lt;p&gt;문장 앞에 &lt;code&gt;&amp;gt;&lt;/code&gt;를 붙여 인용문을 만든다. &lt;code&gt;&amp;gt;&amp;gt;&lt;/code&gt;처럼 여러 번 겹쳐 중첩 인용구도 표현할 수 있다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; 시스템도, 코드도, 일상도 계속 리팩토링 중입니다.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; &amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; 인용구 안에 중첩 인용구도 넣을 수 있습니다.&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;시스템도, 코드도, 일상도 계속 리팩토링 중입니다.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;인용구 안에 중첩 인용구도 넣을 수 있습니다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&quot;github-seutail-alrim-bagseu-alerts&quot;&gt;GitHub 스타일 알림 박스 (Alerts)&lt;/h3&gt;
+&lt;p&gt;Zola 0.21+ (&lt;code&gt;github_alerts = true&lt;/code&gt;)와 GitHub에서는 5가지 강조 알림 박스를 기본 지원한다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; [&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;!NOTE&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; 참고할 배경 정보나 부가 설명을 적는다.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; [&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;!TIP&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; 작업 효율을 높여주는 실용적인 팁을 적는다.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; [&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;!IMPORTANT&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; 놓치면 안 되는 핵심 전제 조건을 강조한다.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; [&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;!WARNING&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; 주의가 필요한 잠재적 위험 요소를 알린다.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; [&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;!CAUTION&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; 데이터 손실이나 장애로 이어질 수 있는 치명적 경고를 적는다.&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;blockquote class=&quot;markdown-alert-note&quot;&gt;
+&lt;p&gt;참고할 배경 정보나 부가 설명을 적는다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;blockquote class=&quot;markdown-alert-tip&quot;&gt;
+&lt;p&gt;작업 효율을 높여주는 실용적인 팁을 적는다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;blockquote class=&quot;markdown-alert-important&quot;&gt;
+&lt;p&gt;놓치면 안 되는 핵심 전제 조건을 강조한다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;blockquote class=&quot;markdown-alert-warning&quot;&gt;
+&lt;p&gt;주의가 필요한 잠재적 위험 요소를 알린다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;blockquote class=&quot;markdown-alert-caution&quot;&gt;
+&lt;p&gt;데이터 손실이나 장애로 이어질 수 있는 치명적 경고를 적는다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;5-kodeu-beulrog-code-blocks&quot;&gt;5. 코드 블록 (Code Blocks)&lt;/h2&gt;
+&lt;p&gt;문장 안에서 짧은 명령어나 파일명은 백틱(&lt;code&gt;`&lt;/code&gt;) 하나로 감싸고, 여러 줄의 코드는 백틱 3개(&lt;code&gt;```&lt;/code&gt;)로 감싼다.&lt;/p&gt;
+&lt;p&gt;여는 백틱 뒤에 언어 이름(&lt;code&gt;bash&lt;/code&gt;, &lt;code&gt;rust&lt;/code&gt;, &lt;code&gt;toml&lt;/code&gt;, &lt;code&gt;yaml&lt;/code&gt;, &lt;code&gt;sql&lt;/code&gt;, &lt;code&gt;json&lt;/code&gt;, &lt;code&gt;text&lt;/code&gt; 등)을 명시하면 문법 하이라이팅(Syntax Highlighting)이 적용된다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;```&lt;/span&gt;&lt;span&gt;rust&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;fn&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt; main&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-b z-d-6 z-d-b&quot;&gt;    let&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt; blog&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;Refactoring Life&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;    println!&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;Hello, &lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;{&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;!&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt; blog&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;```&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;rust&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;fn&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt; main&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-b z-d-6 z-d-b&quot;&gt;    let&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt; blog&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;Refactoring Life&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;    println!&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;Hello, &lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;{&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;!&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt; blog&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 셸 명령어 예시&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;zola&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; build&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;git&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; status&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;sb&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;blockquote class=&quot;markdown-alert-note&quot;&gt;
+&lt;p&gt;코드 블록 안에 백틱 3개(&lt;code&gt;```&lt;/code&gt;) 자체를 보여주고 싶을 때는 바깥을 **백틱 4개(&lt;code&gt;````&lt;/code&gt;)**로 감싸면 깨지지 않고 그대로 출력된다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;6-ringkeu-links-mic-imiji-images&quot;&gt;6. 링크 (Links) 및 이미지 (Images)&lt;/h2&gt;
+&lt;h3 id=&quot;inrain-ringkeu-camjo-ringkeu&quot;&gt;인라인 링크 &amp;amp; 참조 링크&lt;/h3&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;Zola 공식 사이트&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;https://www.getzola.org&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;타이틀 툴팁이 있는 링크&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;https://www.getzola.org&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;Zola 공식 문서&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;&amp;lt;!--&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 자동 링크 &lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;--&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;&lt;/span&gt;&lt;span&gt;https://github.com/cocoparoma&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-d-3&quot;&gt;&amp;lt;&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;bnbz201@naver.com&lt;/span&gt;&lt;span class=&quot;z-l-6 z-d-3&quot;&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://www.getzola.org&quot;&gt;Zola 공식 사이트&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/cocoparoma&quot;&gt;https://github.com/cocoparoma&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;imiji-sabib&quot;&gt;이미지 삽입&lt;/h3&gt;
+&lt;p&gt;링크 문법 맨 앞에 느낌표(&lt;code&gt;!&lt;/code&gt;)만 붙이면 이미지가 된다. 대괄호 안의 텍스트는 이미지가 로드되지 않거나 스크린 리더가 읽을 때 쓰이는 대체 텍스트(&lt;code&gt;alt&lt;/code&gt;)다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;![&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;대체 텍스트&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;/경로/이미지.png&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;![&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;대체 텍스트&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;https://example.com/image.png&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;이미지 설명&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;&amp;lt;!--&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 클릭 가능한 이미지(배지 등) &lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;--&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;![&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;GitHub&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;https://img.shields.io/badge/GitHub-cocoparoma-181717?style=flat-square&amp;amp;logo=github&amp;amp;logoColor=white&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;https://github.com/cocoparoma&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;7-pyo-tables&quot;&gt;7. 표 (Tables)&lt;/h2&gt;
+&lt;p&gt;파이프(&lt;code&gt;|&lt;/code&gt;)와 하이픈(&lt;code&gt;-&lt;/code&gt;)으로 표를 만들고, 구분선의 콜론(&lt;code&gt;:&lt;/code&gt;) 위치로 열 정렬을 지정한다.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;:---&lt;/code&gt; : 왼쪽 정렬&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;:---:&lt;/code&gt; : 가운데 정렬&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;---:&lt;/code&gt; : 오른쪽 정렬&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;|&lt;/span&gt;&lt;span&gt; 도구&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;span&gt; 용도&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;span&gt; 추천도&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;|&lt;/span&gt;&lt;span&gt; :---&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;span&gt; :---:&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;span&gt; ---:&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;|&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt; **&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;Zola&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;**&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;span&gt; Rust 기반 정적 사이트 생성기&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;span&gt; 100%&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;|&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt; **&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;Duckquill&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;**&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;span&gt; 모던 블로그 테마&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;span&gt; 95%&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;|&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt; **&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;Markdown&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt;**&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;span&gt; 문서 작성 표준 포맷&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;span&gt; 100%&lt;/span&gt;&lt;span&gt; |&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: left&quot;&gt;도구&lt;/th&gt;&lt;th style=&quot;text-align: center&quot;&gt;용도&lt;/th&gt;&lt;th style=&quot;text-align: right&quot;&gt;추천도&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Zola&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: center&quot;&gt;Rust 기반 정적 사이트 생성기&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;100%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Duckquill&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: center&quot;&gt;모던 블로그 테마&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;95%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Markdown&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: center&quot;&gt;문서 작성 표준 포맷&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;100%&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;8-gubunseon-horizontal-rules&quot;&gt;8. 구분선 (Horizontal Rules)&lt;/h2&gt;
+&lt;p&gt;하이픈(&lt;code&gt;---&lt;/code&gt;), 별표(&lt;code&gt;***&lt;/code&gt;), 언더스코어(&lt;code&gt;___&lt;/code&gt;)를 3개 이상 단독 줄에 쓰면 가로 구분선(&lt;code&gt;&amp;lt;hr&amp;gt;&lt;/code&gt;)이 그려진다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;---&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;*&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;**&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;_&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;__&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;9-gagju-footnotes&quot;&gt;9. 각주 (Footnotes)&lt;/h2&gt;
+&lt;p&gt;본문 흐름을 끊지 않고 보충 설명이나 출처를 달고 싶을 때 각주를 사용한다. Zola 설정에서 &lt;code&gt;bottom_footnotes = true&lt;/code&gt;가 켜져 있으면 페이지 하단에 자동으로 모여 정리된다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Zola는 Rust로 작성된 단일 바이너리 정적 사이트 생성기다&lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;^1&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;^1&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;: 별도 런타임(Node.js, Ruby 등) 설치 없이 실행 파일 하나로 빠르게 빌드된다.&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Zola는 Rust로 작성된 단일 바이너리 정적 사이트 생성기다&lt;sup class=&quot;footnote-reference&quot; id=&quot;fr-1-1&quot;&gt;&lt;a href=&quot;https://cocoparoma.github.io/refactoring-life/posts/01-markdown-guide/#fn-1&quot;&gt;[1]&lt;/a&gt;&lt;/sup&gt;.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;10-jeobgi-pyeolcigi-details-summary&quot;&gt;10. 접기/펼치기 (Details / Summary)&lt;/h2&gt;
+&lt;p&gt;긴 로그나 부가 설명을 기본으로 접어두고 싶을 때는 마크다운 안에서 HTML &lt;code&gt;&amp;lt;details&amp;gt;&lt;/code&gt; 태그를 활용할 수 있다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;html&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-d-3&quot;&gt;&amp;lt;&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;details&lt;/span&gt;&lt;span class=&quot;z-l-6 z-d-3&quot;&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-d-3&quot;&gt;  &amp;lt;&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;summary&lt;/span&gt;&lt;span class=&quot;z-l-6 z-d-3&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span&gt;클릭해서 상세 로그 펼치기&lt;/span&gt;&lt;span class=&quot;z-l-6 z-d-3&quot;&gt;&amp;lt;/&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;summary&lt;/span&gt;&lt;span class=&quot;z-l-6 z-d-3&quot;&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  여기에 접어둘 본문이나 코드 블록을 작성한다.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-d-3&quot;&gt;&amp;lt;/&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;details&lt;/span&gt;&lt;span class=&quot;z-l-6 z-d-3&quot;&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;details&gt;
+  &lt;summary&gt;클릭해서 상세 로그 펼치기&lt;/summary&gt;
+&lt;p&gt;긴 터미널 출력이나 참고용 설정 파일을 접어두면 본문 가독성을 깔끔하게 유지할 수 있다.&lt;/p&gt;
+&lt;/details&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;11-teugsumunja-iseukeipeu-escaping&quot;&gt;11. 특수문자 이스케이프 (Escaping)&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;*&lt;/code&gt;, &lt;code&gt;#&lt;/code&gt;, &lt;code&gt;`&lt;/code&gt;, &lt;code&gt;[&lt;/code&gt;, &lt;code&gt;]&lt;/code&gt;, &lt;code&gt;\&lt;/code&gt; 등 마크다운 문법 기호를 &lt;strong&gt;기호 그대로 화면에 출력&lt;/strong&gt;하고 싶을 때는 앞에 역슬래시(&lt;code&gt;\&lt;/code&gt;)를 붙인다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;\*&lt;/span&gt;&lt;span&gt;별표를 문법이 아니라 문자 그대로 출력&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;\*&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;\#&lt;/span&gt;&lt;span&gt; 제목이 아니라 해시 기호 그대로 출력&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;렌더링 결과:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;*별표를 문법이 아니라 문자 그대로 출력*&lt;/li&gt;
+&lt;li&gt;# 제목이 아니라 해시 기호 그대로 출력&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;bbareun-yoyag-citeusiteu&quot;&gt;빠른 요약 치트시트&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: left&quot;&gt;표현&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;문법&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;제목&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;## H2&lt;/code&gt;, &lt;code&gt;### H3&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;굵게 / 기울임 / 취소선&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;**굵게**&lt;/code&gt;, &lt;code&gt;*기울임*&lt;/code&gt;, &lt;code&gt;~~취소선~~&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;인라인 코드&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;`command`&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;코드 블록&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;```언어 ... ```&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;링크 / 이미지&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;[텍스트](URL)&lt;/code&gt;, &lt;code&gt;![alt](이미지URL)&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;인용구 / 알림&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;&amp;gt; 인용&lt;/code&gt;, &lt;code&gt;&amp;gt; [!TIP]&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;목록 / 체크리스트&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;- 항목&lt;/code&gt;, &lt;code&gt;1. 항목&lt;/code&gt;, &lt;code&gt;- [x] 완료&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;각주&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;본문[^1]&lt;/code&gt; + &lt;code&gt;[^1]: 설명&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;section class=&quot;footnotes&quot;&gt;
+&lt;ol class=&quot;footnotes-list&quot;&gt;
+&lt;li id=&quot;fn-1&quot;&gt;
+&lt;p&gt;별도 런타임(Node.js, Ruby 등) 설치 없이 실행 파일 하나로 빠르게 빌드된다. &lt;a href=&quot;https://cocoparoma.github.io/refactoring-life/posts/01-markdown-guide/#fr-1-1&quot;&gt;↩&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/section&gt;
+</content>
+        
+    </entry>
+</feed>
