@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ko">
+    <title>Refactoring Life - Duckquill</title>
+    <subtitle>On-premise Linux &amp; Rust</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://cocoparoma.github.io/refactoring-life/tags/duckquill/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://cocoparoma.github.io/refactoring-life"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2026-12-16T00:00:00+00:00</updated>
+    <id>https://cocoparoma.github.io/refactoring-life/tags/duckquill/atom.xml</id>
+    <entry xml:lang="ko">
+        <title>Zola 0.23 + Duckquill 블로그 구축 및 커스텀 사이드바·한글 타이포그래피 적용기</title>
+        <published>2026-12-16T00:00:00+00:00</published>
+        <updated>2026-12-16T00:00:00+00:00</updated>
+        
+        <author>
+          <name>cocoparoma</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://cocoparoma.github.io/refactoring-life/posts/logs/002-zola-duckquill-migration-and-customization/"/>
+        <id>https://cocoparoma.github.io/refactoring-life/posts/logs/002-zola-duckquill-migration-and-customization/</id>
+        
+        <content type="html" xml:base="https://cocoparoma.github.io/refactoring-life/posts/logs/002-zola-duckquill-migration-and-customization/">&lt;h2 id=&quot;baegyeong-mic-tema-seonjeong-gwajeong&quot;&gt;배경 및 테마 선정 과정&lt;/h2&gt;
+&lt;p&gt;기존 블로그는 Zola &lt;code&gt;0.22.1&lt;/code&gt; + &lt;code&gt;prism&lt;/code&gt; 테마 조합으로 운영하고 있었다. 하지만 기술 문서를 본격적으로 쌓아가기에는 목차(TOC), 검색, 다크/라이트 모드, 가독성 면에서 한계가 있어 테마 마이그레이션을 진행했다.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;처음에는 문서화와 기능 완성도가 높은 &lt;code&gt;tabi&lt;/code&gt; 테마로 전환해 테스트했다.&lt;/li&gt;
+&lt;li&gt;이후 더 모던한 카드 UI와 부드러운 포인트 컬러 시스템, Fuse.js 기반 검색을 기본 지원하는 &lt;strong&gt;Duckquill&lt;/strong&gt; 테마로 최종 결정했다.&lt;/li&gt;
+&lt;li&gt;최신 Duckquill이 Zola &lt;code&gt;0.23&lt;/code&gt;(Tera 2) 기반 컴포넌트 구조를 요구함에 따라, 로컬 Zola와 GitHub Actions 배포 파이프라인도 **&lt;code&gt;0.23.6&lt;/code&gt;**으로 함께 업그레이드했다.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;1-zola-0-23-6-eobgeureideu-mic-seobeumodyul-jeonhwan&quot;&gt;1. Zola 0.23.6 업그레이드 및 서브모듈 전환&lt;/h2&gt;
+&lt;p&gt;로컬 Windows 환경에서는 &lt;code&gt;winget&lt;/code&gt;으로 Zola를 최신 버전으로 올렸고, 기존 테마 서브모듈을 완전히 정리한 뒤 Codeberg 공식 저장소에서 &lt;code&gt;duckquill&lt;/code&gt;을 서브모듈로 추가했다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;powershell&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 로컬 Zola 업그레이드 (0.22.1 -&amp;gt; 0.23.6)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;winget upgrade &lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;-&lt;/span&gt;&lt;span&gt;id getzola.zola&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;zola &lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;-&lt;/span&gt;&lt;span&gt;version&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; Duckquill 테마 서브모듈 추가&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;git submodule add https:&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;/&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;/&lt;/span&gt;&lt;span&gt;codeberg.org&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;/&lt;/span&gt;&lt;span&gt;daudix&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;/&lt;/span&gt;&lt;span&gt;duckquill.git themes&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;/&lt;/span&gt;&lt;span&gt;duckquill&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;GitHub Pages 자동 배포 워크플로(&lt;code&gt;.github/workflows/deploy.yml&lt;/code&gt;)에서도 서브모듈 재귀 체크아웃과 Zola 버전 고정을 함께 맞췄다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;yaml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;s&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;teps&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  -&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt; n&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ame&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; C&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;heckout&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;    u&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ses&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; a&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;ctions/checkout@v4&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;    w&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ith&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;      s&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ubmodules&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; r&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;ecursive&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  -&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt; n&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ame&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; B&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;uild and Deploy&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;    u&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ses&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; s&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;halzz/zola-deploy-action@v0.23.6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;    e&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;nv&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;      G&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ITHUB_TOKEN&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; $&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;{{ secrets.GITHUB_TOKEN }}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;blockquote class=&quot;markdown-alert-tip&quot;&gt;
+&lt;p&gt;&lt;code&gt;shalzz/zola-deploy-action&lt;/code&gt;은 별도 환경변수가 아니라 **액션 태그(&lt;code&gt;@v0.23.6&lt;/code&gt;)**로 Zola 버전을 지정한다. 로컬 버전과 CI 버전을 일치시켜 두면 빌드 환경 차이로 인한 오류를 예방할 수 있다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;2-duckquill-gibon-seoljeonggwa-hangugeo-ui-guseong&quot;&gt;2. Duckquill 기본 설정과 한국어 UI 구성&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;zola.toml&lt;/code&gt;에서는 Duckquill 규격에 맞춰 아래 핵심 옵션을 구성했다.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;검색 (&lt;code&gt;fuse_json&lt;/code&gt;)&lt;/strong&gt;: 별도 언어별 Stemmer 스크립트 없이도 한국어·영문 혼합 검색이 안정적으로 동작한다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;코드 하이라이팅 (&lt;code&gt;style = &quot;class&quot;&lt;/code&gt;)&lt;/strong&gt;: &lt;code&gt;solarized-light&lt;/code&gt; / &lt;code&gt;solarized-dark&lt;/code&gt; 조합으로 라이트·다크 모드 전환 시 코드 블록 테마도 자연스럽게 연동된다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;포인트 컬러 &amp;amp; 파비콘&lt;/strong&gt;: 블로그 아이덴티티에 맞춰 클로버 그린(&lt;code&gt;#16a34a&lt;/code&gt; / 다크 &lt;code&gt;#4ade80&lt;/code&gt;)과 &lt;code&gt;🍀&lt;/code&gt; 이모지 파비콘을 적용했다.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;toml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;search&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;index_format&lt;/span&gt;&lt;span&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;fuse_json&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;markdown&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;highlighting&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;light_theme&lt;/span&gt;&lt;span&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;solarized-light&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;dark_theme&lt;/span&gt;&lt;span&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;solarized-dark&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;style&lt;/span&gt;&lt;span&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;class&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;error_on_missing_language&lt;/span&gt;&lt;span&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; false&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Duckquill은 기본적으로 &lt;code&gt;i18n/ko.toml&lt;/code&gt;을 포함하지 않기 때문에, 저장소 루트에 &lt;code&gt;i18n/ko.toml&lt;/code&gt;을 직접 추가해 상단 메뉴, 읽기 시간(&lt;code&gt;$NUMBER분 읽기&lt;/code&gt;), 작성일(&lt;code&gt;%Y-%m-%d&lt;/code&gt;), 검색·목차·코드 복사 버튼까지 전체 UI를 한국어화했다.&lt;/p&gt;
+&lt;h2 id=&quot;3-oenjjog-gojeong-saideuba-guhyeongwa-teureobeulsyuting&quot;&gt;3. 왼쪽 고정 사이드바 구현과 트러블슈팅&lt;/h2&gt;
+&lt;p&gt;Duckquill의 CSS(&lt;code&gt;_general.scss&lt;/code&gt;)에는 이미 데스크톱 3단 그리드(&lt;code&gt;&quot;sidebar main .&quot;&lt;/code&gt;)가 정의되어 있다. 이를 활용해 &lt;code&gt;templates/base.html&lt;/code&gt;과 &lt;code&gt;templates/partials/sidebar.html&lt;/code&gt;을 작성하고, 아래 6가지 위젯을 한 번에 담았다.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;프로필 카드 (&lt;code&gt;cocoparoma&lt;/code&gt;, 소개·GitHub 링크)&lt;/li&gt;
+&lt;li&gt;포스트 페이지 자동 연동 &lt;strong&gt;목차(TOC)&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;시리즈·폴더 메뉴 (&lt;code&gt;Diary&lt;/code&gt;, &lt;code&gt;Infra&lt;/code&gt;, &lt;code&gt;Logs&lt;/code&gt;)&lt;/li&gt;
+&lt;li&gt;카테고리 목록 및 글 개수&lt;/li&gt;
+&lt;li&gt;최근 글 5개&lt;/li&gt;
+&lt;li&gt;전체 태그 칩&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;평소에는 &lt;code&gt;opacity: 0.45&lt;/code&gt;로 은은하게 두어 본문 집중도를 높이고, 마우스를 올리면 &lt;code&gt;opacity: 1&lt;/code&gt;로 선명해지도록 &lt;code&gt;static/sidebar.css&lt;/code&gt;를 구성했다.&lt;/p&gt;
+&lt;p&gt;구현 과정에서 마주한 세 가지 트러블슈팅은 다음과 같다.&lt;/p&gt;
+&lt;h3 id=&quot;teureobeulsyuting-1-tera-2eseo-slice-pilteo-mijiweon&quot;&gt;트러블슈팅 1: Tera 2에서 &lt;code&gt;slice&lt;/code&gt; 필터 미지원&lt;/h3&gt;
+&lt;p&gt;Zola 0.23에 도입된 Tera 2에서는 기존 &lt;code&gt;posts_section.pages | slice(end=5)&lt;/code&gt; 문법이 &lt;code&gt;Unknown filter &#39;slice&#39;&lt;/code&gt; 오류를 발생시켰다. 루프 인덱스로 제한하는 방식으로 수정해 해결했다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;{%- for post in posts_section.pages %}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  {%- if loop.index0 &amp;lt; 5 %}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    &amp;lt;li&amp;gt;&amp;lt;a href=&amp;quot;{{ post.permalink | safe }}&amp;quot;&amp;gt;{{ post.title }}&amp;lt;/a&amp;gt;&amp;lt;/li&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  {%- endif %}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;{%- endfor %}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;teureobeulsyuting-2-aside-taegeuwa-tema-gibon-css-cungdol&quot;&gt;트러블슈팅 2: &lt;code&gt;&amp;lt;aside&amp;gt;&lt;/code&gt; 태그와 테마 기본 CSS 충돌&lt;/h3&gt;
+&lt;p&gt;초기에는 시맨틱 태그로 &lt;code&gt;&amp;lt;aside id=&quot;sidebar&quot;&amp;gt;&lt;/code&gt;를 사용했는데, 데스크톱 화면에서 사이드바 너비가 105px로 극단적으로 좁아지며 글자가 세로로 깨지는 문제가 발생했다. 확인 결과 Duckquill의 &lt;code&gt;_typography.scss&lt;/code&gt;에 &lt;code&gt;aside { float: right; width: 30%; }&lt;/code&gt; 규칙이 전역으로 걸려 있었다.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;&amp;lt;div id=&quot;sidebar&quot; role=&quot;complementary&quot;&amp;gt;&lt;/code&gt;로 태그를 교체하자 3단 그리드의 왼쪽 영역(&lt;code&gt;264px&lt;/code&gt;)을 정상적으로 차지하게 되었다.&lt;/p&gt;
+&lt;h3 id=&quot;teureobeulsyuting-3-hawi-poldeo-infra-logs-e-geul-mogrogi-bieo-boineun-munje&quot;&gt;트러블슈팅 3: 하위 폴더(&lt;code&gt;infra/&lt;/code&gt;, &lt;code&gt;logs/&lt;/code&gt;)에 글 목록이 비어 보이는 문제&lt;/h3&gt;
+&lt;p&gt;Duckquill의 기본 &lt;code&gt;section.html&lt;/code&gt;은 &lt;code&gt;_index.md&lt;/code&gt; 본문만 출력하고 하위 페이지 목록을 렌더링하지 않는다. 모든 하위 시리즈 폴더의 &lt;code&gt;_index.md&lt;/code&gt;에 아래와 같이 &lt;code&gt;article_list.html&lt;/code&gt;과 &lt;code&gt;transparent = true&lt;/code&gt;를 명시해 해결했다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;toml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-10 z-d-10&quot;&gt;+++&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;title&lt;/span&gt;&lt;span&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;Infra&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;sort_by&lt;/span&gt;&lt;span&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;date&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;transparent&lt;/span&gt;&lt;span&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-7 z-d-7&quot;&gt; true&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;template&lt;/span&gt;&lt;span&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;article_list.html&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;page_template&lt;/span&gt;&lt;span&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;article.html&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;paginate_by&lt;/span&gt;&lt;span&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; 5&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-10 z-d-10&quot;&gt;+++&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;4-hangeul-gisul-beulrogeu-taipogeuraepi-dadeumgi&quot;&gt;4. 한글 기술 블로그 타이포그래피 다듬기&lt;/h2&gt;
+&lt;p&gt;실제 긴 기술 글을 올려 확인해 보니, 영문 기준 기본 스타일에서 몇 가지 아쉬운 점이 보였다. 이를 &lt;code&gt;static/sidebar.css&lt;/code&gt;와 &lt;code&gt;zola.toml&lt;/code&gt; CSP 설정으로 함께 개선했다.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;본문 최대 너비 확대&lt;/strong&gt;: &lt;code&gt;--container-width&lt;/code&gt;를 &lt;code&gt;45rem&lt;/code&gt;(&lt;code&gt;720px&lt;/code&gt;) → **&lt;code&gt;52.5rem&lt;/code&gt;(&lt;code&gt;840px&lt;/code&gt;)**으로 넓혀 코드 블록과 표의 가독성을 확보했다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;한글 어절 줄바꿈&lt;/strong&gt;: &lt;code&gt;word-break: keep-all;&lt;/code&gt;을 적용해 제목이나 목차가 단어 중간에서 끊기는 현상을 방지했다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Pretendard Variable 적용&lt;/strong&gt;: jsDelivr CDN의 동적 서브셋을 로드하고 &lt;code&gt;zola.toml&lt;/code&gt;의 CSP(&lt;code&gt;font-src&lt;/code&gt;, &lt;code&gt;style-src&lt;/code&gt;)에 &lt;code&gt;https://cdn.jsdelivr.net&lt;/code&gt;을 허용했다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;포스트 제목(&lt;code&gt;#heading h1&lt;/code&gt;) 비율 조정&lt;/strong&gt;: &lt;code&gt;font-size: clamp(1.75rem, 2.8vw, 2.2rem)&lt;/code&gt;과 &lt;code&gt;text-wrap: balance&lt;/code&gt;를 적용해 긴 한글 제목도 2줄 이내로 단정하게 떨어지도록 다듬었다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;사이드바 스크롤바 숨김&lt;/strong&gt;: 휠 스크롤은 유지하되 &lt;code&gt;scrollbar-width: none&lt;/code&gt; / &lt;code&gt;::-webkit-scrollbar { display: none }&lt;/code&gt;으로 시각적 잡음을 제거했다.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;mamuri&quot;&gt;마무리&lt;/h2&gt;
+&lt;p&gt;이제 로컬에서 마크다운으로 글을 작성하고 &lt;code&gt;main&lt;/code&gt; 브랜치에 푸시하기만 하면 1~2분 안에 자동으로 빌드·배포되는 깔끔한 블로그 기반이 완성되었다. 앞으로 이 &lt;code&gt;Logs&lt;/code&gt; 폴더에는 블로그 개선 기록과 작업 일지를, &lt;code&gt;Infra&lt;/code&gt;와 &lt;code&gt;Diary&lt;/code&gt; 폴더에는 실무 트러블슈팅과 회고를 차곡차곡 쌓아 나갈 예정이다.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

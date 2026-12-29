@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+      <title>Refactoring Life - nmcli</title>
+      <link>https://cocoparoma.github.io/refactoring-life</link>
+      <description>On-premise Linux &amp; Rust</description>
+      <generator>Zola</generator>
+      <language>ko</language>
+      <atom:link href="https://cocoparoma.github.io/refactoring-life/tags/nmcli/rss.xml" rel="self" type="application/rss+xml"/>
+      <lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>폐쇄망 Linux 서버 네트워크 장애 트러블슈팅 3가지: Docker 서브넷 충돌, L4 VIP, nmcli DNS</title>
+          <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+          <author>cocoparoma</author>
+          <link>https://cocoparoma.github.io/refactoring-life/posts/infra/linux-network-troubleshooting-docker-l4-nmcli/</link>
+          <guid>https://cocoparoma.github.io/refactoring-life/posts/infra/linux-network-troubleshooting-docker-l4-nmcli/</guid>
+          <description xml:base="https://cocoparoma.github.io/refactoring-life/posts/infra/linux-network-troubleshooting-docker-l4-nmcli/">&lt;h2 id=&quot;baegyeong-pyeswaemang-neteuweokeu-jageobi-ggadaroun-iyu&quot;&gt;배경: 폐쇄망 네트워크 작업이 까다로운 이유&lt;/h2&gt;
+&lt;p&gt;온프레미스 폐쇄망 환경에서는 &lt;code&gt;ping&lt;/code&gt;이나 SSH 한 번이 끊겨도 원격에서 되돌릴 방법이 마땅치 않다. 컨테이너 네트워크 설정 하나가 사내 대역과 겹쳐 호스트 라우팅이 통째로 날아가기도 하고, L4 VIP 뒤단 서버에서 응답 패킷이 돌아오지 않아 방화벽과 SNAT 설정을 한참 헤매기도 한다.&lt;/p&gt;
+&lt;p&gt;본 글에서는 실제 운영 환경에서 마주쳤던 &lt;strong&gt;네트워크·라우팅 관련 트러블슈팅 사례 3가지&lt;/strong&gt;를 증상, 원인, 복구 명령어, 재발 방지 대책 순으로 정리한다.&lt;/p&gt;
+&lt;blockquote class=&quot;markdown-alert-note&quot;&gt;
+&lt;p&gt;보안 준수를 위해 본문의 모든 호스트명, 인터페이스명, IP 대역, 서비스명은 RFC 5737(&lt;code&gt;192.0.2.0/24&lt;/code&gt;, &lt;code&gt;198.51.100.0/24&lt;/code&gt;) 및 일반 사설 대역 예시로 비식별화했다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;sarye-1-docker-compose-seobeunes-cungdolro-inhan-hoseuteu-rauting-danjeol&quot;&gt;사례 1: Docker Compose 서브넷 충돌로 인한 호스트 라우팅 단절&lt;/h2&gt;
+&lt;h3 id=&quot;jeungsanggwa-weonin&quot;&gt;증상과 원인&lt;/h3&gt;
+&lt;p&gt;컨테이너 기반 서비스를 &lt;code&gt;docker compose up -d&lt;/code&gt;로 기동한 직후, &lt;strong&gt;해당 서버의 원격 SSH 세션이 끊기고 ICMP 응답까지 사라지는 장애&lt;/strong&gt;가 발생했다.&lt;/p&gt;
+&lt;p&gt;원인은 Docker의 기본 브리지 네트워크 자동 할당 동작에 있다. &lt;code&gt;compose.yaml&lt;/code&gt;에 네트워크 대역을 명시하지 않으면 Docker는 내부적으로 &lt;code&gt;172.17.0.0/16&lt;/code&gt;부터 &lt;code&gt;172.31.0.0/16&lt;/code&gt;, &lt;code&gt;192.168.0.0/20&lt;/code&gt; 같은 사설 대역을 순차 할당한다. 이때 새로 생성된 브리지 네트워크(&lt;code&gt;br-xxxx&lt;/code&gt;)가 &lt;strong&gt;사내 폐쇄망의 실제 서버·게이트웨이 대역과 겹치면&lt;/strong&gt;, 리눅스 커널 라우팅 테이블에 더 구체적인 프리픽스(Longest Prefix Match)가 추가되면서 응답 패킷이 물리 NIC(&lt;code&gt;ens3&lt;/code&gt;) 대신 Docker 브리지로 빨려 들어간다.&lt;/p&gt;
+&lt;h3 id=&quot;hyeonjang-konsol-kvm-boggu-jeolca&quot;&gt;현장 콘솔(KVM) 복구 절차&lt;/h3&gt;
+&lt;p&gt;원격 SSH가 불가능하므로 IDC 현장 물리 콘솔(또는 BMC/iLO 원격 콘솔)로 직접 접속해 상태를 확인하고 복구한다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 1. 현재 라우팅 테이블에서 사내 대역과 겹치는 Docker 브리지 경로 확인&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ip&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; route&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; show&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;docker&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; network&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; ls&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 2. Docker(또는 컨테이너 서비스) 중지 및 문제 네트워크 확인&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;sudo&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; systemctl&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; stop&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; docker&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 필요 시 남아 있는 브리지 인터페이스 및 잘못된 라우팅 수동 제거&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;sudo&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; ip&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; route&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; del&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; 172.20.0.0/16&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; dev&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; br-example123&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;sudo&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; ip&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; link&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; delete&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; br-example123&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;라우팅이 복구되어 SSH와 게이트웨이 통신이 살아났다면, 동일 장애가 재발하지 않도록 &lt;strong&gt;Docker 데몬의 기본 주소 풀을 사내에서 절대 쓰지 않는 대역으로 고정&lt;/strong&gt;하고 &lt;code&gt;compose.yaml&lt;/code&gt;에도 서브넷을 명시한다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;json&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;//&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; /etc/docker/daemon.json&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;{&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;  &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;default-address-pools&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; [&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;      &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;base&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;10.250.0.0/16&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;      &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;size&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; 24&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;yaml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; compose.yaml 예시&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;n&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;etworks&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;  a&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;pp-net&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;    d&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;river&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; b&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;ridge&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;    i&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;pam&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;      c&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;onfig&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        -&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt; s&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ubnet&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; 1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;0.250.10.0/24&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;설정을 반영하고 Docker 데몬을 재시작한 뒤 라우팅 테이블을 교차 검증한다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;sudo&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; systemctl&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; start&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; docker&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ip&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; route&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; show&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ip&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; route&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; get&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; 198.51.100.10&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;   #&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 실제 원격 관리 대역이 물리 NIC(ens3)로 나가는지 확인&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;blockquote class=&quot;markdown-alert-caution&quot;&gt;
+&lt;p&gt;폐쇄망에서 Docker 또는 Podman을 새로 올릴 때는 반드시 네트워크 담당자에게 &lt;strong&gt;미사용 IP 대역을 먼저 할당받아 &lt;code&gt;/etc/docker/daemon.json&lt;/code&gt;에 등록&lt;/strong&gt;한 뒤 컨테이너를 기동해야 한다. 이미 사내 대역과 충돌한 상태에서 데몬을 다시 켜면 SSH가 또 끊어진다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;sarye-2-l4-vip-tongsin-jangae-jeomgeom-arp-snat-banghwabyeog&quot;&gt;사례 2: L4 VIP 통신 장애 점검 (ARP · SNAT · 방화벽)&lt;/h2&gt;
+&lt;h3 id=&quot;jeungsang&quot;&gt;증상&lt;/h3&gt;
+&lt;p&gt;서버 내부에서 로컬 포트(&lt;code&gt;curl http://127.0.0.1:8080/health&lt;/code&gt;)는 정상 응답하고, 각 서버의 실제 IP(Real IP)로 직접 붙어도 통신이 잘 되는데 &lt;strong&gt;L4 로드밸런서의 VIP(&lt;code&gt;192.0.2.100:443&lt;/code&gt;)를 경유할 때만 타임아웃&lt;/strong&gt;이 발생하는 경우가 자주 생긴다.&lt;/p&gt;
+&lt;p&gt;이런 문제는 크게 세 지점에서 갈린다. 무작정 방화벽 팀에 문의하기 전에 서버 단에서 아래 순서대로 좁혀 가는 것이 훨씬 빠르다.&lt;/p&gt;
+&lt;h3 id=&quot;1-l2-l3-ius-teibeul-ip-neigh-gwa-gyeongro-hwagin&quot;&gt;1. L2/L3 이웃 테이블(&lt;code&gt;ip neigh&lt;/code&gt;)과 경로 확인&lt;/h3&gt;
+&lt;p&gt;먼저 서버에서 L4 VIP나 게이트웨이로 향하는 ARP 해석이 정상인지, 어떤 인터페이스로 패킷이 빠져나가는지 확인한다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; VIP로 향하는 라우팅 경로 확인&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ip&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; route&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; get&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; 192.0.2.100&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; ARP / 이웃 캐시에서 FAILED 또는 INCOMPLETE 상태 확인&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ip&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; neigh&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; show&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;ip neigh show&lt;/code&gt; 결과에 게이트웨이나 동일 서브넷 대상이 &lt;code&gt;FAILED&lt;/code&gt;로 찍혀 있다면 상위 스위치/VLAN 태깅 또는 L4 인터페이스 링크 문제를 먼저 의심해야 한다.&lt;/p&gt;
+&lt;h3 id=&quot;2-poteu-banghwabyeog-tcp-haendeusyeikeu-gugan-geomjeung&quot;&gt;2. 포트·방화벽·TCP 핸드셰이크 구간 검증&lt;/h3&gt;
+&lt;p&gt;클라이언트/호출 서버와 대상 서버 양쪽에서 실제 패킷이 도달하는지 확인한다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 대상 서버: 포트 리스닝 상태 및 바인딩 주소(0.0.0.0 vs 127.0.0.1) 확인&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;ss&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;tulnp&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; |&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt; grep&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; 8080&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 호출 서버: 타임아웃을 짧게 잡아 포트 연결 여부 테스트&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;nc&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;zv&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;w&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; 3&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; 192.0.2.100&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; 443&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 대상 서버: VIP 또는 클라이언트 IP에서 실제 SYN 패킷이 도착하는지 캡처&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;sudo&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; tcpdump&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;ni&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; ens3&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; port&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; 8080&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;nn&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;판단 기준은 단순하다.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: left&quot;&gt;&lt;code&gt;tcpdump&lt;/code&gt; 관찰 결과&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;유력한 원인&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;우선 점검 대상&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;SYN 패킷 자체가 안 보임&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;방화벽 차단, L4 헬스체크 실패, 경로 불일치&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;중간 방화벽 정책, L4 VIP 멤버 상태&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;SYN은 들어오고 SYN-ACK도 나가는데 연결 실패&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;비대칭 라우팅(Asymmetric Routing)&lt;/strong&gt; 또는 SNAT 미적용&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;L4 SNAT(Full-NAT) 설정, 서버 Default Gateway&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;SYN이 들어왔는데 RST 반환&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;프로세스 미기동 또는 루프백(&lt;code&gt;127.0.0.1&lt;/code&gt;)만 바인딩&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;ss -tulnp&lt;/code&gt;, 호스트 방화벽(&lt;code&gt;firewalld&lt;/code&gt;)&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;blockquote class=&quot;markdown-alert-tip&quot;&gt;
+&lt;p&gt;같은 대역에 있는 서버가 VIP를 호출하는 &lt;strong&gt;헤어핀(Hairpin / Loopback) 통신&lt;/strong&gt;에서는 L4가 출발지 IP를 SNAT 처리하지 않으면, 대상 서버가 응답 패킷을 L4가 아닌 호출 서버로 직접 보내 버려 TCP 연결이 성립하지 않는다. 호출·수신 로그에서 출발지 IP가 실제 클라이언트 IP인지 L4 자체 IP인지 반드시 확인해야 한다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&quot;3-hoseuteu-banghwabyeog-mic-selinux-hwagin&quot;&gt;3. 호스트 방화벽 및 SELinux 확인&lt;/h3&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; Rocky Linux / RHEL 계열 기준 방화벽 허용 포트 점검&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;sudo&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; firewall-cmd&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;-list-all&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 서비스 간 프록시·연결 거부 로그 확인&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;sudo&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; ausearch&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;m&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; avc&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;ts&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; recent&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;sarye-3-unyeong-jungin-linux-seobeoyi-dns-byeongyeong-nmcli-mujungdan-banyeong&quot;&gt;사례 3: 운영 중인 Linux 서버의 DNS 변경 (&lt;code&gt;nmcli&lt;/code&gt; 무중단 반영)&lt;/h2&gt;
+&lt;h3 id=&quot;jeungsanggwa-gomin-pointeu&quot;&gt;증상과 고민 포인트&lt;/h3&gt;
+&lt;p&gt;운영 중인 Rocky Linux(NetworkManager) 서버에 내부 DNS 서버 주소를 새로 등록하려는데, &lt;code&gt;nmcli&lt;/code&gt; 설정(&lt;code&gt;ipv4.dns&lt;/code&gt;)에는 값이 들어가 있는데도 &lt;strong&gt;&lt;code&gt;/etc/resolv.conf&lt;/code&gt;에 반영되지 않는 현상&lt;/strong&gt;이 발생했다.&lt;/p&gt;
+&lt;p&gt;원인을 확인해 보니 DHCP 또는 자동 구성에서 내려주는 DNS를 무시하지 않고 있었고(&lt;code&gt;ipv4.ignore-auto-dns: no&lt;/code&gt;), 그렇다고 운영 중인 서버에서 &lt;code&gt;nmcli connection up ens3&lt;/code&gt;를 치기에는 순간적인 링크 순단이나 설정 오타로 인한 &lt;strong&gt;원격 접속 영구 불통&lt;/strong&gt;이 걱정되는 상황이었다.&lt;/p&gt;
+&lt;h3 id=&quot;hyeonjae-neteuweokeu-keonegsyeon-mic-dns-sangtae-jeomgeom&quot;&gt;현재 네트워크 커넥션 및 DNS 상태 점검&lt;/h3&gt;
+&lt;p&gt;먼저 활성 커넥션 이름과 DNS 관련 속성을 정확히 조회한다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 활성 커넥션명과 장치명 확인&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;nmcli&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;t&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;f&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; NAME,DEVICE&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; connection&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; show&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;-active&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; DNS 및 자동 DNS 무시 옵션 점검&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;nmcli&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; connection&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; show&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; ens3&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-5&quot;&gt; |&lt;/span&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt; grep&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;iE&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;ipv4\.method|ipv4\.dns|ipv4\.ignore-auto-dns&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;cat&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; /etc/resolv.conf&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;seobiseu-sundaneul-pihaneun-banyeong-bangbeob&quot;&gt;서비스 순단을 피하는 반영 방법&lt;/h3&gt;
+&lt;p&gt;운영 시간에 인터페이스를 내렸다 올리는 &lt;code&gt;nmcli connection up&lt;/code&gt; 대신, 상황에 따라 아래 두 가지 순서를 고려할 수 있다.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 1. 자동 DNS 무시 옵션 및 고정 DNS 설정&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;sudo&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; nmcli&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; connection&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; modify&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; ens3&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; ipv4.ignore-auto-dns&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; yes&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;sudo&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; nmcli&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; connection&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; modify&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; ens3&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; ipv4.dns&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;192.0.2.53 192.0.2.54&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 2. 인터페이스 전체 재시작 없이 변경 속성만 런타임에 적용&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;sudo&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; nmcli&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; device&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; reapply&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; ens3&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; 3. 반영 결과 검증&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;cat&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; /etc/resolv.conf&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;getent&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; hosts&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; internal-api.example.local&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;blockquote class=&quot;markdown-alert-warning&quot;&gt;
+&lt;p&gt;&lt;code&gt;nmcli device reapply&lt;/code&gt;는 보통 IP나 게이트웨이를 건드리지 않고 DNS만 바꿀 때 세션을 유지한 채 반영되지만, 혹시 모를 설정 불일치에 대비해 &lt;strong&gt;물리/BMC 콘솔 접근 경로가 살아 있는지 확인&lt;/strong&gt;하거나 점검 시간대에 수행하는 것이 안전하다. 또한 &lt;code&gt;/etc/resolv.conf&lt;/code&gt;를 수동으로 직접 수정해 당장의 통신을 살렸더라도, 다음 재부팅이나 NetworkManager 리로드 시 덮어써질 수 있으므로 반드시 &lt;code&gt;nmcli&lt;/code&gt; 프로파일에 영구 반영해 두어야 한다.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;jangae-yebang-cekeuriseuteu&quot;&gt;장애 예방 체크리스트&lt;/h2&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[ ] 컨테이너(Docker/Podman) 도입 전 사내 미사용 대역을 daemon.json에 선고정&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[ ] 네트워크 변경 전 ip route show, ip neigh show, nmcli 설정 백업&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[ ] L4 VIP 통신 불가 시 로컬 → Real IP → VIP 순으로 구간 분리 테스트&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[ ] tcpdump로 SYN/SYN-ACK 왕복 여부 확인 (SNAT·비대칭 라우팅 즉시 판별)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[ ] DNS 변경은 nmcli modify + device reapply 우선 검토 후 getent/dig로 최종 확인&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[ ] 재부팅 또는 링크 순단이 우려되는 작업은 BMC/현장 콘솔 확보 후 실행&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;hoego&quot;&gt;회고&lt;/h2&gt;
+&lt;p&gt;인프라 네트워크 장애의 대부분은 복잡한 장비 결함보다 &lt;strong&gt;커널 라우팅 우선순위, ARP/SNAT 경로, NetworkManager의 설정 반영 규칙&lt;/strong&gt;처럼 OS가 패킷을 다루는 기본 원리에서 비롯된다.&lt;/p&gt;
+&lt;p&gt;문제가 생겼을 때 감으로 재시작하기보다 &lt;code&gt;ip route&lt;/code&gt; → &lt;code&gt;ip neigh&lt;/code&gt; → &lt;code&gt;ss&lt;/code&gt; → &lt;code&gt;tcpdump&lt;/code&gt; 순서로 계층을 내려가며 확인하는 습관만 잡아도, 원격 접속이 막힌 폐쇄망 환경에서도 원인을 훨씬 빠르게 좁히고 안전하게 복구할 수 있다.&lt;/p&gt;
+</description>
+      </item>
+    </channel>
+</rss>
