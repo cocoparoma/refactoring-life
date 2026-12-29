@@ -45,7 +45,7 @@ h1, h2, h3, h4, h5, h6 {
 	flex-direction: column;
 	gap: 0.85rem;
 	width: 100%;
-	max-width: 16.5rem;
+	max-width: 20rem;
 	margin-inline-start: auto;
 	padding: 0.75rem 0.5rem 2rem;
 	scrollbar-width: none;
@@ -171,8 +171,8 @@ h1, h2, h3, h4, h5, h6 {
 	flex-shrink: 0;
 }
 
-/* Collapsible 2-level folder tree (override Duckquill <details> defaults) */
-.sidebar-folder {
+/* Collapsible 2-level folder tree (override Duckquill global details/summary styles) */
+#sidebar details.sidebar-folder {
 	margin: 0;
 	padding: 0;
 	border: none;
@@ -181,14 +181,18 @@ h1, h2, h3, h4, h5, h6 {
 	box-shadow: none;
 }
 
-.sidebar-folder-summary {
+#sidebar details.sidebar-folder > summary.sidebar-folder-summary {
 	display: flex;
 	align-items: center;
-	gap: 0.3rem;
+	gap: 0.35rem;
+	margin: 0;
 	padding: 0.25rem 0.4rem;
 	border-radius: 0.45rem;
+	background: transparent;
+	box-shadow: none;
 	font-size: 0.84rem;
 	font-weight: normal;
+	line-height: 1.5;
 	color: var(--fg-color);
 	cursor: pointer;
 	list-style: none;
@@ -196,11 +200,14 @@ h1, h2, h3, h4, h5, h6 {
 	transition: background var(--transition, 0.2s ease), color var(--transition, 0.2s ease);
 }
 
-.sidebar-folder-summary::-webkit-details-marker {
+#sidebar details.sidebar-folder > summary.sidebar-folder-summary::before,
+#sidebar details.sidebar-folder > summary.sidebar-folder-summary::marker,
+#sidebar details.sidebar-folder > summary.sidebar-folder-summary::-webkit-details-marker {
 	display: none;
+	content: none;
 }
 
-.sidebar-folder-summary:hover {
+#sidebar details.sidebar-folder > summary.sidebar-folder-summary:hover {
 	background: color-mix(in srgb, var(--accent-color) 12%, transparent);
 	color: var(--accent-color);
 }
