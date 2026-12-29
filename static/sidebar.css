@@ -27,6 +27,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Custom Duckquill Left Fixed Sidebar (subtle by default, crisp on hover) */
+@media only screen and (min-width: 1201px) {
+	body:has(#sidebar) {
+		grid-template-columns: minmax(21rem, 1.15fr) min(var(--container-width), 90%) minmax(3rem, 0.85fr);
+	}
+}
+
 #sidebar {
 	opacity: 0.45;
 	transition: opacity var(--transition, 0.2s ease);
