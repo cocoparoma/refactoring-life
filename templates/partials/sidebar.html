@@ -55,12 +55,38 @@
 				</li>
 				{%- for sub_path in posts_section.subsections %}
 					{%- set sub = get_section(path=sub_path) %}
+					{%- set has_children = sub.subsections | length > 0 -%}
+					{%- if has_children %}
+					{%- set cur_path = current_path | default(value="") -%}
+					{%- set is_open = cur_path is starting_with(pat=sub.path) -%}
+					<li class="sidebar-tree-item">
+						<details class="sidebar-folder"{% if is_open %} open{% endif %}>
+							<summary class="sidebar-folder-summary">
+								<span class="sidebar-folder-chevron" aria-hidden="true">▸</span>
+								<a class="sidebar-folder-link" href="{{ sub.permalink | safe }}">📁 {{ sub.title }}</a>
+								<span class="sidebar-count">{{ sub.pages | length }}</span>
+							</summary>
+							<ul class="sidebar-sublist">
+								{%- for child_path in sub.subsections %}
+									{%- set child = get_section(path=child_path) %}
+									<li>
+										<a href="{{ child.permalink | safe }}">
+											<span class="sidebar-sublist-title">{{ child.title }}</span>
+											<span class="sidebar-count">{{ child.pages | length }}</span>
+										</a>
+									</li>
+								{%- endfor %}
+							</ul>
+						</details>
+					</li>
+					{%- else %}
 					<li>
 						<a href="{{ sub.permalink | safe }}">
 							<span>📁 {{ sub.title }}</span>
 							<span class="sidebar-count">{{ sub.pages | length }}</span>
 						</a>
 					</li>
+					{%- endif %}
 				{%- endfor %}
 			</ul>
 		</section>

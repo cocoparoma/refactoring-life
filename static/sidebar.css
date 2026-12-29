@@ -168,6 +168,98 @@ h1, h2, h3, h4, h5, h6 {
 	border-radius: 999px;
 	background: var(--fg-muted-2, rgba(128, 128, 128, 0.14));
 	opacity: 0.85;
+	flex-shrink: 0;
+}
+
+/* Collapsible 2-level folder tree (override Duckquill <details> defaults) */
+.sidebar-folder {
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+.sidebar-folder-summary {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.25rem 0.4rem;
+	border-radius: 0.45rem;
+	font-size: 0.84rem;
+	font-weight: normal;
+	color: var(--fg-color);
+	cursor: pointer;
+	list-style: none;
+	user-select: none;
+	transition: background var(--transition, 0.2s ease), color var(--transition, 0.2s ease);
+}
+
+.sidebar-folder-summary::-webkit-details-marker {
+	display: none;
+}
+
+.sidebar-folder-summary:hover {
+	background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+	color: var(--accent-color);
+}
+
+.sidebar-folder-chevron {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 0.9rem;
+	font-size: 0.72rem;
+	opacity: 0.7;
+	flex-shrink: 0;
+	transition: transform var(--transition, 0.2s ease);
+}
+
+.sidebar-folder[open] > .sidebar-folder-summary .sidebar-folder-chevron {
+	transform: rotate(90deg);
+}
+
+.sidebar-list a.sidebar-folder-link {
+	display: inline;
+	flex: 1;
+	min-width: 0;
+	padding: 0;
+	background: transparent;
+	color: inherit;
+	border-radius: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sidebar-list a.sidebar-folder-link:hover {
+	background: transparent;
+	color: var(--accent-color);
+}
+
+.sidebar-sublist {
+	list-style: none;
+	margin: 0.2rem 0 0.2rem 0.85rem;
+	padding: 0 0 0 0.5rem;
+	border-left: 1px solid var(--fg-muted-2, rgba(128, 128, 128, 0.25));
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+}
+
+.sidebar-sublist a {
+	font-size: 0.8rem;
+	padding: 0.22rem 0.4rem;
+}
+
+.sidebar-sublist-title {
+	min-width: 0;
+	line-height: 1.3;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
 }
 
 /* TOC */
