@@ -276,6 +276,17 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* TOC */
+.sidebar-toc .sidebar-toc-list {
+	max-height: 36vh;
+	overflow-y: auto;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+.sidebar-toc .sidebar-toc-list::-webkit-scrollbar {
+	display: none;
+}
+
 .sidebar-toc-list a {
 	display: block;
 	padding: 0.18rem 0.35rem;
@@ -378,6 +389,11 @@ h1, h2, h3, h4, h5, h6 {
 		-webkit-mask-image: none;
 		mask-image: none;
 	}
+}
+
+/* Subtle border for dark-mode screenshots (exclude shields.io badges & emojis) */
+article img:not([src^="https://img.shields.io/"]):not(.emoji) {
+	border: 1px solid var(--fg-muted-2, rgba(128, 128, 128, 0.22));
 }
 
 /* Inline shields.io badges (override Duckquill block/zoom image styling) */
